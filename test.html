@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องคำนวณกำไรเสื้อวินเทจ</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif; /* Use Inter font as recommended */
+            background-color: #f8f9fa;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background-color: #212529;
+            color: #f8f9fa;
+        }
+        .container {
+            max-width: 900px;
+            margin-top: 3rem;
+            margin-bottom: 3rem;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .card {
+            background-color: #343a40;
+            color: #f8f9fa;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        .input-group-text {
+            background-color: #e9ecef;
+            border-radius: 0.375rem 0 0 0.375rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .input-group-text {
+            background-color: #495057;
+            color: #f8f9fa;
+            border-color: #6c757d;
+        }
+        .form-control, .form-select {
+            border-radius: 0 0.375rem 0.375rem 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .form-control, body.dark-mode .form-select {
+            background-color: #6c757d;
+            color: #f8f9fa;
+            border-color: #495057;
+        }
+        body.dark-mode .form-control::placeholder, body.dark-mode .form-select::placeholder {
+            color: #ced4da;
+        }
+        .btn-primary {
+            background-color: #6f42c1; /* Vintage purple */
+            border-color: #6f42c1;
+            border-radius: 8px;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #59369f;
+            border-color: #59369f;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            border-radius: 8px;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #5a6268;
+            transform: translateY(-2px);
+        }
+        .btn-info {
+            background-color: #17a2b8; /* For save button */
+            border-color: #17a2b8;
+            border-radius: 8px;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        .btn-info:hover {
+            background-color: #138496;
+            border-color: #138496;
+            transform: translateY(-2px);
+        }
+        .result-box {
+            background-color: #e0f7fa; /* Light blue for results */
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .result-box {
+            background-color: #004d40; /* Dark teal for results in dark mode */
+            color: #e0f7fa;
+        }
+        .result-box strong {
+            font-size: 1.35rem; /* Larger font for all strong numbers in result box */
+        }
+        #toggleDarkMode {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+            transition: color 0.3s;
+        }
+        #toggleDarkMode:hover {
+            color: #495057;
+        }
+        body.dark-mode #toggleDarkMode {
+            color: #ced4da;
+        }
+        body.dark-mode #toggleDarkMode:hover {
+            color: #f8f9fa;
+        }
+        .product-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .product-list-item {
+            background-color: #495057;
+            color: #f8f9fa;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .product-list-item .product-info {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+        .product-list-item .product-image-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            cursor: pointer; /* Indicate clickable image */
+        }
+        .product-list-item .product-name {
+            font-weight: bold;
+        }
+        .product-list-item .product-profit {
+            color: #28a745; /* Green for profit */
+            margin-left: 1rem;
+            font-weight: bold;
+        }
+        body.dark-mode .product-list-item .product-profit {
+            color: #90ee90;
+        }
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .btn-delete:hover {
+            color: #c82333;
+        }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .header-section h2 {
+            margin-bottom: 0;
+            color: #6f42c1; /* Vintage purple */
+        }
+        body.dark-mode .header-section h2 {
+            color: #bd90fa; /* Lighter vintage purple in dark mode */
+        }
+        .badge-info {
+            background-color: #17a2b8;
+            color: #fff;
+            border-radius: 5px;
+            padding: 0.4em 0.7em;
+            font-size: 0.85em;
+        }
+        .text-warning {
+            color: #ffc107 !important; /* Override default Bootstrap yellow for warnings */
+        }
+        .text-danger {
+            color: #dc3545 !important; /* Override default Bootstrap red for errors */
+        }
+        .product-list-item .cost-value,
+        .product-list-item .price-value {
+            font-size: 1.1rem; /* Slightly larger in list items */
+            font-weight: bold;
+        }
+        .product-list-item .cost-value {
+            color: #495057; /* Darker color for cost */
+        }
+        body.dark-mode .product-list-item .cost-value {
+            color: #ced4da;
+        }
+        .product-list-item .price-value {
+            color: #28a745; /* Green for selling price in list */
+        }
+        body.dark-mode .product-list-item .price-value {
+            color: #90ee90;
+        }
+        #totalOverallProfit {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #6f42c1; /* Vintage purple for total profit */
+            margin-top: 1rem;
+            text-align: right;
+            border-top: 1px solid #eee;
+            padding-top: 0.75rem;
+        }
+        body.dark-mode #totalOverallProfit {
+            color: #bd90fa;
+            border-top-color: #495057;
+        }
+        .monthly-summary-item {
+            background-color: #f1f8e9; /* Light green for monthly summary */
+            border: 1px solid #c8e6c9;
+            margin-top: 0.75rem;
+            font-size: 1.1rem;
+        }
+        body.dark-mode .monthly-summary-item {
+            background-color: #1b5e20; /* Dark green for monthly summary in dark mode */
+            border-color: #388e3c;
+            color: #e8f5e9;
+        }
+
+        /* Styles for the image modal */
+        #imageModal .modal-content {
+            background-color: transparent;
+            border: none;
+        }
+        #imageModal .modal-body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #imageModal .modal-body img {
+            max-width: 95%;
+            max-height: 95vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        #imageModal .btn-close {
+            filter: invert(1); /* Make close button visible on dark images */
+            font-size: 1.5rem;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        #imageModal .btn-close:hover {
+            opacity: 1;
+        }
+
+        /* Status filter buttons */
+        .btn-status-filter {
+            flex-grow: 1;
+            margin-right: 0.5rem;
+            border-radius: 8px;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .btn-status-filter.active {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-status-filter:last-child {
+            margin-right: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h2 class="mb-4" id="productCostSectionHeading">เครื่องคำนวณกำไรเสื้อวินเทจ <i class="fas fa-tshirt"></i></h2>
+            <button id="toggleDarkMode" class="btn btn-link">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+
+        <div class="card p-4 mb-4" id="productCostCard">
+            <div class="card-body">
+                <h4 class="card-title mb-4">ข้อมูลต้นทุนสินค้าและผลลัพธ์</h4>
+
+                <!-- Image Upload - Moved to top -->
+                <div class="mb-3">
+                    <label for="productImage" class="form-label">รูปภาพสินค้า</label>
+                    <input type="file" class="form-control rounded" id="productImage" accept="image/*">
+                    <div id="imagePreview" class="mt-2 text-center" style="display: none;">
+                        <img src="#" alt="Image Preview" class="img-thumbnail" style="max-width: 150px; max-height: 150px; object-fit: cover; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="productName" class="form-label">ชื่อสินค้า (เช่น เสื้อยืดวง)</label>
+                    <input type="text" class="form-control rounded" id="productName" placeholder="กรอกชื่อสินค้า" list="productNamesHistoryList" required>
+                    <!-- New datalist for autocomplete -->
+                    <datalist id="productNamesHistoryList"></datalist>
+                </div>
+
+                <div class="mb-3">
+                    <label for="costPrice" class="form-label">ต้นทุนสินค้า (บาท)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-money-bill"></i></span>
+                        <input type="number" class="form-control" id="costPrice" placeholder="0.00" value="" min="0">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="shippingCost" class="form-label">ค่าขนส่ง (บาท)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-truck"></i></span>
+                        <input type="number" class="form-control" id="shippingCost" placeholder="0.00" value="250" min="0"> <!-- Default to 250 -->
+                    </div>
+                </div>
+
+                <!-- Product Status Select -->
+                <div class="mb-3">
+                    <label for="productStatus" class="form-label">สถานะสินค้า</label>
+                    <select class="form-select rounded" id="productStatus">
+                        <option value="in_stock">อยู่ในคลัง</option>
+                        <option value="shipping">กำลังจัดส่ง</option>
+                        <option value="sold">ขายแล้ว</option>
+                    </select>
+                </div>
+
+                <!-- Product Source Select -->
+                <div class="mb-3">
+                    <label for="productSource" class="form-label">แหล่งที่มา</label>
+                    <select class="form-select rounded" id="productSource">
+                        <option value="">เลือกแหล่งที่มา</option>
+                        <option value="Ebay">Ebay</option>
+                        <option value="Depop">Depop</option>
+                        <option value="Whatnot">Whatnot</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Other">อื่นๆ</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="actualSellingPrice" class="form-label">ราคาขายจริง (บาท) <small class="text-muted">(กรอกหลังการประมูล)</small></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-hand-holding-usd"></i></span>
+                        <input type="number" class="form-control" id="actualSellingPrice" placeholder="0.00" value="" min="0">
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="button" class="btn btn-primary me-md-2" onclick="calculateProfit()">
+                        <i class="fas fa-calculator"></i> คำนวณ
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                        <i class="fas fa-redo"></i> ล้างข้อมูล
+                    </button>
+                </div>
+
+                <!-- Moved Result Output Section Here -->
+                <hr class="mt-4 mb-4">
+                <h4 class="card-title mb-4">ผลลัพธ์การคำนวณ</h4>
+                <div id="resultOutput" class="result-box">
+                    <p class="mb-1"><strong>ต้นทุนรวม:</strong> <span id="totalCostOutput">0.00 ฿</span></p>
+                    <p class="mb-1"><strong>ราคาขายจริง:</strong> <span id="sellingPriceOutput">0.00 ฿</span></p>
+                    <p class="mb-0"><strong>กำไรสุทธิ:</strong> <span id="netProfitOutput">0.00 ฿</span></p>
+                </div>
+
+                <div class="d-grid mt-3">
+                    <button type="button" class="btn btn-info" onclick="saveProduct()">
+                        <i class="fas fa-save"></i> บันทึก/อัปเดตสินค้า
+                    </button>
+                </div>
+                <div id="errorMessage" class="text-danger mt-2 text-center" style="display: none;"></div>
+            </div>
+        </div>
+        <!-- End of combined card -->
+
+        <div class="card p-4">
+            <div class="card-body">
+                <h4 class="card-title mb-4">รายการสินค้าที่บันทึกไว้ <span id="productCount" class="badge badge-info">0</span></h4>
+
+                <!-- Status Filter Buttons -->
+                <div class="d-flex flex-wrap justify-content-center mb-3">
+                    <button type="button" class="btn btn-outline-secondary btn-status-filter active" data-status-filter="all">ทั้งหมด</button>
+                    <button type="button" class="btn btn-outline-secondary btn-status-filter" data-status-filter="in_stock">อยู่ในคลัง</button>
+                    <button type="button" class="btn btn-outline-secondary btn-status-filter" data-status-filter="shipping">กำลังจัดส่ง</button>
+                    <button type="button" class="btn btn-outline-secondary btn-status-filter" data-status-filter="sold">ขายแล้ว</button>
+                </div>
+
+                <!-- Advanced Search and Sort Controls -->
+                <div class="d-flex flex-column flex-md-row gap-2 mb-3">
+                    <div class="input-group flex-grow-1">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control rounded" id="searchProduct" placeholder="ค้นหาชื่อเสื้อ...">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-group-text rounded-start" for="sortBySelect">จัดเรียง</label>
+                        <select class="form-select rounded-end" id="sortBySelect">
+                            <option value="date-desc">ใหม่สุด (วันที่)</option>
+                            <option value="date-asc">เก่าสุด (วันที่)</option>
+                            <option value="profit-desc">กำไรสูงสุด</option>
+                            <option value="profit-asc">กำไรต่ำสุด</option>
+                            <option value="price-desc">ราคาขายสูงสุด</option>
+                            <option value="price-asc">ราคาขายต่ำสุด</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="productList">
+                    <!-- Products will be loaded here -->
+                    <p class="text-muted text-center" id="noProductsMessage">ยังไม่มีสินค้าที่บันทึกไว้</p>
+                </div>
+
+                <!-- Total Overall Profit -->
+                <div id="totalOverallProfit" class="mt-4">
+                    กำไรสุทธิรวมทั้งหมด: <span id="totalProfitValue">0.00 ฿</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Card for Monthly Profit Summary -->
+        <div class="card p-4 mt-4">
+            <div class="card-body">
+                <h4 class="card-title mb-4">สรุปกำไรรายเดือน</h4>
+                <div id="monthlyProfitSummary">
+                    <p class="text-muted text-center">ยังไม่มีกำไรบันทึกในเดือนใดๆ</p>
+                </div>
+            </div>
+        </div>
+        <!-- End New Card for Monthly Profit Summary -->
+
+    </div>
+
+    <!-- Image Modal Structure -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header d-flex justify-content-end border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-0">
+                    <img id="enlargedImage" src="#" class="img-fluid" alt="Enlarged Product Image">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        // DOM Elements
+        const productNameInput = document.getElementById('productName');
+        const costPriceInput = document.getElementById('costPrice');
+        const shippingCostInput = document.getElementById('shippingCost');
+        const actualSellingPriceInput = document.getElementById('actualSellingPrice');
+        const productImageInput = document.getElementById('productImage');
+        const imagePreviewDiv = document.getElementById('imagePreview');
+        const imagePreviewImg = imagePreviewDiv.querySelector('img');
+        const productStatusSelect = document.getElementById('productStatus');
+        const productSourceSelect = document.getElementById('productSource');
+        const productNameDatalist = document.getElementById('productNamesHistoryList');
+
+        const totalCostOutput = document.getElementById('totalCostOutput');
+        const sellingPriceOutput = document.getElementById('sellingPriceOutput');
+        const netProfitOutput = document.getElementById('netProfitOutput');
+        const errorMessage = document.getElementById('errorMessage');
+
+        const productListDiv = document.getElementById('productList');
+        const productCountBadge = document.getElementById('productCount');
+        const noProductsMessage = document.getElementById('noProductsMessage');
+        const searchProductInput = document.getElementById('searchProduct');
+        const totalProfitValue = document.getElementById('totalProfitValue');
+        const productCostCard = document.getElementById('productCostCard');
+        const monthlyProfitSummaryDiv = document.getElementById('monthlyProfitSummary');
+        const sortBySelect = document.getElementById('sortBySelect'); // Sort select element
+        const statusFilterButtons = document.querySelectorAll('.btn-status-filter');
+
+        const toggleDarkModeButton = document.getElementById('toggleDarkMode');
+        const body = document.body;
+
+        const imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+        const enlargedImage = document.getElementById('enlargedImage');
+
+        let editingProductId = null;
+        let currentStatusFilter = 'all'; // New state variable for current filter
+
+        const localStorageFormDataKey = 'vintageProfitCalculatorFormData';
+        const productNameHistoryKey = 'productNameHistory';
+
+        // Function to format number as currency (Thai Baht)
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('th-TH', {
+                style: 'currency',
+                currency: 'THB',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Function to calculate profit
+        function calculateProfit() {
+            errorMessage.style.display = 'none';
+            errorMessage.textContent = '';
+
+            const baseCostPrice = parseFloat(costPriceInput.value) || 0;
+            const shippingCost = parseFloat(shippingCostInput.value) || 0;
+            const actualSellingPrice = parseFloat(actualSellingPriceInput.value) || 0;
+
+            if (baseCostPrice < 0 || shippingCost < 0 || actualSellingPrice < 0) {
+                errorMessage.textContent = 'กรุณากรอกตัวเลขที่เป็นบวกเท่านั้น';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            const totalCost = baseCostPrice + shippingCost;
+            const netProfit = actualSellingPrice - totalCost;
+
+            totalCostOutput.textContent = formatCurrency(totalCost);
+            sellingPriceOutput.textContent = formatCurrency(actualSellingPrice);
+            netProfitOutput.textContent = formatCurrency(netProfit);
+        }
+
+        // Function to save current form data to localStorage
+        function saveFormData() {
+            const formData = {
+                productName: productNameInput.value,
+                costPrice: costPriceInput.value,
+                shippingCost: shippingCostInput.value,
+                actualSellingPrice: actualSellingPriceInput.value,
+                productStatus: productStatusSelect.value,
+                productSource: productSourceSelect.value,
+            };
+            localStorage.setItem(localStorageFormDataKey, JSON.stringify(formData));
+        }
+
+        // Function to load form data from localStorage
+        function loadFormData() {
+            const savedData = localStorage.getItem(localStorageFormDataKey);
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                productNameInput.value = formData.productName || '';
+                costPriceInput.value = formData.costPrice || '';
+                shippingCostInput.value = formData.shippingCost || '250';
+                actualSellingPriceInput.value = formData.actualSellingPrice || '';
+                productStatusSelect.value = formData.productStatus || 'in_stock';
+                productSourceSelect.value = formData.productSource || '';
+
+                calculateProfit();
+            } else {
+                productNameInput.value = '';
+                costPriceInput.value = '';
+                shippingCostInput.value = '250';
+                actualSellingPriceInput.value = '';
+                productStatusSelect.value = 'in_stock';
+                productSourceSelect.value = '';
+                calculateProfit();
+            }
+        }
+
+        // Function to reset the form
+        function resetForm() {
+            productNameInput.value = '';
+            costPriceInput.value = '';
+            shippingCostInput.value = '250';
+            actualSellingPriceInput.value = '';
+            productImageInput.value = '';
+            imagePreviewDiv.style.display = 'none';
+            imagePreviewImg.src = '#';
+
+            productStatusSelect.value = 'in_stock';
+            productSourceSelect.value = '';
+
+            totalCostOutput.textContent = formatCurrency(0);
+            sellingPriceOutput.textContent = formatCurrency(0);
+            netProfitOutput.textContent = formatCurrency(0);
+            errorMessage.style.display = 'none';
+            errorMessage.textContent = '';
+
+            editingProductId = null;
+            localStorage.removeItem(localStorageFormDataKey);
+        }
+
+        // Function to save or update product to Local Storage
+        async function saveProduct() {
+            const productName = productNameInput.value.trim();
+            const baseCostPrice = parseFloat(costPriceInput.value) || 0;
+            const shippingCost = parseFloat(shippingCostInput.value) || 0;
+            const actualSellingPrice = parseFloat(actualSellingPriceInput.value) || 0;
+            const productStatus = productStatusSelect.value;
+            const productSource = productSourceSelect.value;
+
+            const totalCost = baseCostPrice + shippingCost;
+            const netProfit = actualSellingPrice - totalCost;
+
+            if (!productName) {
+                errorMessage.textContent = 'กรุณาตั้งชื่อสินค้าก่อนบันทึก';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            if (totalCost === 0 && actualSellingPrice === 0 && !editingProductId) {
+                errorMessage.textContent = 'กรุณากรอกต้นทุนหรือราคาขายจริงอย่างน้อยหนึ่งอย่าง';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            // Save the product name to history
+            saveProductNameToHistory(productName);
+
+            let imageData = null;
+            if (productImageInput.files.length > 0) {
+                const file = productImageInput.files[0];
+                imageData = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            const products = JSON.parse(localStorage.getItem('vintageProducts')) || [];
+
+            if (editingProductId) {
+                const productIndex = products.findIndex(p => p.id === editingProductId);
+                if (productIndex > -1) {
+                    products[productIndex] = {
+                        ...products[productIndex],
+                        name: productName,
+                        baseCostPrice: baseCostPrice,
+                        shippingCost: shippingCost,
+                        actualSellingPrice: actualSellingPrice,
+                        totalCost: totalCost,
+                        netProfit: netProfit,
+                        productStatus: productStatus,
+                        productSource: productSource,
+                        image: imageData || products[productIndex].image
+                    };
+                }
+            } else {
+                const newProduct = {
+                    id: Date.now(),
+                    name: productName,
+                    baseCostPrice: baseCostPrice,
+                    shippingCost: shippingCost,
+                    actualSellingPrice: actualSellingPrice,
+                    totalCost: totalCost,
+                    netProfit: netProfit,
+                    date: new Date().toLocaleDateString('th-TH'),
+                    image: imageData,
+                    productStatus: productStatus,
+                    productSource: productSource,
+                };
+                products.push(newProduct);
+            }
+            localStorage.setItem('vintageProducts', JSON.stringify(products));
+
+            resetForm();
+            // Now pass both search, sort, AND filter status
+            loadProducts(searchProductInput.value, sortBySelect.value, currentStatusFilter);
+            errorMessage.style.display = 'none';
+        }
+
+        // Function to load and display products from Local Storage
+        // Updated to accept an optional `statusFilter`
+        function loadProducts(searchTerm = '', sortOrder = 'date-desc', statusFilter = 'all') {
+            const allProducts = JSON.parse(localStorage.getItem('vintageProducts')) || [];
+            productListDiv.innerHTML = '';
+
+            // 1. Filter products based on search term and status filter
+            const filteredProducts = allProducts.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesStatus = (statusFilter === 'all' || product.productStatus === statusFilter);
+                return matchesSearch && matchesStatus;
+            });
+
+            // 2. Sort filtered products based on the selected sort order
+            filteredProducts.sort((a, b) => {
+                switch (sortOrder) {
+                    case 'date-asc':
+                        return a.id - b.id; // Oldest first (id is timestamp)
+                    case 'date-desc':
+                        return b.id - a.id; // Newest first
+                    case 'profit-asc':
+                        return a.netProfit - b.netProfit; // Lowest profit first
+                    case 'profit-desc':
+                        return b.netProfit - a.netProfit; // Highest profit first
+                    case 'price-asc':
+                        return a.actualSellingPrice - b.actualSellingPrice; // Lowest price first
+                    case 'price-desc':
+                        return b.actualSellingPrice - a.actualSellingPrice; // Highest price first
+                    default:
+                        // Default to newest first if no sort order is specified
+                        return b.id - a.id;
+                }
+            });
+
+            // 3. Render the sorted and filtered products
+            let overallProfit = 0;
+            const monthlyProfits = {};
+
+            if (filteredProducts.length === 0) {
+                noProductsMessage.style.display = 'block';
+            } else {
+                noProductsMessage.style.display = 'none';
+                filteredProducts.forEach(product => {
+                    const productItem = document.createElement('div');
+                    productItem.classList.add('product-list-item');
+
+                    const imageHtml = product.image ? `<img src="${product.image}" alt="${product.name}" class="product-image-thumb" onclick="openImageModal('${product.image}')">` : '';
+
+                    const sellingPriceDisplay = product.actualSellingPrice > 0 ? formatCurrency(product.actualSellingPrice) : 'N/A';
+                    const netProfitDisplay = product.actualSellingPrice > 0 ? formatCurrency(product.netProfit) : 'N/A';
+                    const profitClass = product.actualSellingPrice > 0 ? (product.netProfit >= 0 ? 'text-success' : 'text-danger') : 'text-muted';
+
+                    if (product.actualSellingPrice > 0 && typeof product.netProfit === 'number') {
+                        overallProfit += product.netProfit;
+
+                        const [day, month, yearBE] = product.date.split('/');
+                        const yearAD = parseInt(yearBE) - 543;
+                        const monthYearKey = `${yearAD}-${month.padStart(2, '0')}`;
+
+                        if (!monthlyProfits[monthYearKey]) {
+                            monthlyProfits[monthYearKey] = 0;
+                        }
+                        monthlyProfits[monthYearKey] += product.netProfit;
+                    }
+
+                    // Updated status text mapping
+                    const statusText = {
+                        'in_stock': 'อยู่ในคลัง',
+                        'shipping': 'กำลังจัดส่ง',
+                        'sold': 'ขายแล้ว'
+                    }[product.productStatus] || 'ไม่ระบุ';
+
+                    const sourceText = product.productSource || 'ไม่ระบุ';
+
+
+                    productItem.innerHTML = `
+                        <div class="product-info">
+                            ${imageHtml}
+                            <div>
+                                <span class="product-name">${product.name}</span>
+                                <small class="text-muted d-block">(บันทึกเมื่อ: ${product.date})</small>
+                                <p class="mb-0 mt-1">
+                                    <span class="cost-label">ต้นทุน:</span> <strong class="cost-value">${formatCurrency(product.totalCost)}</strong>
+                                    <span class="ms-3 price-label">ราคาขาย:</span> <strong class="price-value">${sellingPriceDisplay}</strong>
+                                </p>
+                                <p class="mb-0 mt-1 text-sm text-muted">
+                                    สถานะ: <strong>${statusText}</strong> | แหล่งที่มา: <strong>${sourceText}</strong>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="product-profit ${profitClass} me-2">
+                                กำไร: ${netProfitDisplay}
+                            </span>
+                            <button class="btn btn-sm btn-outline-secondary me-2" onclick="editProduct(${product.id})">
+                                <i class="fas fa-edit"></i> แก้ไข
+                            </button>
+                            <button class="btn-delete" data-id="${product.id}" onclick="deleteProduct(${product.id})">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                        </div>
+                    `;
+                    productListDiv.appendChild(productItem);
+                });
+            }
+            productCountBadge.textContent = filteredProducts.length;
+            totalProfitValue.textContent = formatCurrency(overallProfit);
+
+            renderMonthlyProfitSummary(monthlyProfits);
+        }
+
+        // Function to render the monthly profit summary
+        function renderMonthlyProfitSummary(monthlyProfits) {
+            monthlyProfitSummaryDiv.innerHTML = '';
+
+            const sortedMonthKeys = Object.keys(monthlyProfits).sort((a, b) => b.localeCompare(a));
+
+            if (sortedMonthKeys.length === 0) {
+                monthlyProfitSummaryDiv.innerHTML = '<p class="text-muted text-center mt-3">ยังไม่มีกำไรบันทึกในเดือนใดๆ</p>';
+            } else {
+                sortedMonthKeys.forEach(monthYearKey => {
+                    const [yearAD, month] = monthYearKey.split('-');
+                    const yearBE = parseInt(yearAD) + 543;
+                    const monthName = new Date(yearAD, parseInt(month) - 1, 1).toLocaleDateString('th-TH', { month: 'long' });
+                    const displayMonthYear = `${monthName} ${yearBE}`;
+
+                    const profit = monthlyProfits[monthYearKey];
+
+                    const summaryItem = document.createElement('div');
+                    summaryItem.classList.add('product-list-item', 'monthly-summary-item');
+                    summaryItem.innerHTML = `
+                        <span class="product-name"><strong>${displayMonthYear}</strong></span>
+                        <span class="product-profit ${profit >= 0 ? 'text-success' : 'text-danger'}">
+                            รวมกำไร: ${formatCurrency(profit)}
+                        </span>
+                    `;
+                    monthlyProfitSummaryDiv.appendChild(summaryItem);
+                });
+            }
+        }
+
+        // Function to load product data into the form for editing
+        function editProduct(id) {
+            const products = JSON.parse(localStorage.getItem('vintageProducts')) || [];
+            const productToEdit = products.find(p => p.id === id);
+
+            if (productToEdit) {
+                productNameInput.value = productToEdit.name;
+                costPriceInput.value = productToEdit.baseCostPrice === 0 ? '' : productToEdit.baseCostPrice;
+                shippingCostInput.value = productToEdit.shippingCost;
+                actualSellingPriceInput.value = productToEdit.actualSellingPrice === 0 ? '' : productToEdit.actualSellingPrice;
+                productStatusSelect.value = productToEdit.productStatus || 'in_stock';
+                productSourceSelect.value = productToEdit.productSource || '';
+
+                if (productToEdit.image) {
+                    imagePreviewImg.src = productToEdit.image;
+                    imagePreviewDiv.style.display = 'block';
+                } else {
+                    imagePreviewImg.src = '#';
+                    imagePreviewDiv.style.display = 'none';
+                }
+
+                editingProductId = id;
+
+                calculateProfit();
+                saveFormData();
+
+                productCostCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Function to delete a product
+        function deleteProduct(idToDelete) {
+            let products = JSON.parse(localStorage.getItem('vintageProducts')) || [];
+            products = products.filter(product => product.id !== idToDelete);
+            localStorage.setItem('vintageProducts', JSON.stringify(products));
+            loadProducts(searchProductInput.value, sortBySelect.value, currentStatusFilter);
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            body.classList.toggle('dark-mode');
+            const icon = toggleDarkModeButton.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        // Initialize dark mode based on local storage
+        function initDarkMode() {
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                body.classList.add('dark-mode');
+                toggleDarkModeButton.querySelector('i').classList.remove('fa-moon');
+                toggleDarkModeButton.querySelector('i').classList.add('fa-sun');
+            }
+        }
+
+        // Image preview function for the form upload
+        productImageInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreviewImg.src = e.target.result;
+                    imagePreviewDiv.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreviewImg.src = '#';
+                imagePreviewDiv.style.display = 'none';
+            }
+        });
+
+        // Function to open the image modal
+        function openImageModal(imageUrl) {
+            enlargedImage.src = imageUrl;
+            imageModal.show();
+        }
+
+        /**
+         * Saves a new product name to the history in local storage.
+         * @param {string} name - The product name to save.
+         */
+        function saveProductNameToHistory(name) {
+            if (!name) return;
+
+            // Load existing history or initialize a new array
+            let history = JSON.parse(localStorage.getItem(productNameHistoryKey)) || [];
+
+            // Add the new name to the history if it doesn't exist
+            if (!history.includes(name)) {
+                history.push(name);
+                // Save the updated history back to local storage
+                localStorage.setItem(productNameHistoryKey, JSON.stringify(history));
+
+                // Update the datalist options immediately
+                renderProductNameHistory(history);
+            }
+        }
+
+        /**
+         * Renders the product name history into the datalist for autocomplete.
+         * @param {string[]} history - The array of product names to display.
+         */
+        function renderProductNameHistory(history) {
+            // Clear existing options
+            productNameDatalist.innerHTML = '';
+
+            // Add new options from the history array
+            history.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                productNameDatalist.appendChild(option);
+            });
+        }
+
+        // Event Listeners
+        toggleDarkModeButton.addEventListener('click', toggleDarkMode);
+
+        searchProductInput.addEventListener('input', () => {
+            loadProducts(searchProductInput.value, sortBySelect.value, currentStatusFilter);
+        });
+        sortBySelect.addEventListener('change', () => {
+            loadProducts(searchProductInput.value, sortBySelect.value, currentStatusFilter);
+        });
+
+        // Status filter buttons event listener
+        statusFilterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Deactivate all buttons
+                statusFilterButtons.forEach(btn => btn.classList.remove('active'));
+                // Activate the clicked button
+                button.classList.add('active');
+                // Update the current filter and reload products
+                currentStatusFilter = button.dataset.statusFilter;
+                loadProducts(searchProductInput.value, sortBySelect.value, currentStatusFilter);
+            });
+        });
+
+        productNameInput.addEventListener('input', saveFormData);
+        costPriceInput.addEventListener('input', () => { calculateProfit(); saveFormData(); });
+        shippingCostInput.addEventListener('input', () => { calculateProfit(); saveFormData(); });
+        actualSellingPriceInput.addEventListener('input', () => { calculateProfit(); saveFormData(); });
+        productStatusSelect.addEventListener('change', saveFormData);
+        productSourceSelect.addEventListener('change', saveFormData);
+
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            loadFormData();
+            // Call loadProducts with initial values
+            loadProducts(searchProductInput.value, sortBySelect.value, currentStatusFilter);
+            // Load and render the product name history on page load
+            const history = JSON.parse(localStorage.getItem(productNameHistoryKey)) || [];
+            renderProductNameHistory(history);
+        });
+    </script>
+</body>
+</html>
